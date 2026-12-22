@@ -32,3 +32,17 @@ Fécondité = mises bas ÷ palpations positives (cible 80 %)
 oui on garde cette logique mais l'admin doit pouvoir ajouter ses employes avec des droits sur les modules qu'il les attribura. donne moi les code test json a mettre dans bruno pour faire les tests
 
 voici l'historique de base et dans ce projet ce trouve le debut jusqua l'implementation de l'auth. verifier puis poursuivons. guide moi comme dit en repectant tout ce qui est demander.
+
+navbar vertical avec nom de la ferme comme logo et deconnexion, nav horizontal avec nom de la personne connecter. code couleur a adapter en fonction de 
+
+* **Teinte dominante (dos et flancs) :** `#B85D19` (Fauve roux classique)
+* **Nuance plus chaude / dorée :** `#C66B27` (Roux orangé lumineux)
+* **Nuance plus foncée / ombrée :** `#9A4712` (Brun cuivré intense)
+* **Zones plus claires (ventre et intérieur des pattes) :** `#E3A869` (Beige fauve clair)
+
+* **Navbar verticale (Sidebar) :** Fond en **brun cuivré intense (`#9A4712`)** (ou un ton encore légèrement assombri `#7A360B` pour le contraste) avec du texte blanc cassé (`#FFFDFB`).
+* **Élément actif / Survol (Hover) :** **Fauve roux classique (`#B85D19`)** ou **roux orangé lumineux (`#C66B27`)** pour mettre en évidence la page en cours.
+* **Navbar horizontale (Header) :** Fond blanc pur (`#FFFFFF`) avec une bordure inférieure fine en **beige fauve clair (`#E3A869`)** pour faire le rappel de couleur en douceur.
+* **Zone de contenu principal :** Fond gris très clair chaud (`#F9F6F2`) pour faire ressortir vos tableaux et graphiques.
+
+---

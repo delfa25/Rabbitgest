@@ -2,6 +2,7 @@
 from datetime import date, timedelta
 from enum import StrEnum
 
+from app.domain.lapin import SexeLapin, StatutLapin
 from app.domain.rules import DEFAULT_RULES, ElevageRules
 
 
@@ -9,6 +10,60 @@ class StatutFemelle(StrEnum):
     VIDE = "vide"
     GESTANTE = "gestante"
     ALLAITANTE = "allaitante"
+
+
+def valider_saillie(
+    *,
+    femelle_id: object,
+    femelle_sexe: SexeLapin,
+    femelle_statut: StatutLapin,
+    femelle_actif: bool,
+    male_id: object,
+    male_sexe: SexeLapin,
+    male_statut: StatutLapin,
+    male_actif: bool,
+) -> None:
+    """Vérifie la compatibilité biologique d'une saillie avant enregistrement."""
+    if femelle_id == male_id:
+        raise ValueError("Un lapin ne peut pas s'accoupler avec lui-même")
+    if femelle_sexe != SexeLapin.FEMELLE:
+        raise ValueError("Le reproducteur femelle doit être de sexe femelle")
+    if male_sexe != SexeLapin.MALE:
+        raise ValueError("Le reproducteur mâle doit être de sexe mâle")
+    if not femelle_actif or femelle_statut in {StatutLapin.VENDU, StatutLapin.DECEDE}:
+        raise ValueError("La femelle n'est pas active pour la reproduction")
+    if not male_actif or male_statut in {StatutLapin.VENDU, StatutLapin.DECEDE}:
+        raise ValueError("Le mâle n'est pas actif pour la reproduction")
+    if femelle_statut == StatutLapin.GESTANTE:
+        raise ValueError("La femelle est déjà gestante")
+
+
+def valider_mise_bas(
+    *,
+    date_saillie: date,
+    date_mise_bas: date,
+    nes: int,
+    morts: int,
+    males: int,
+    femelles: int,
+) -> None:
+    """Vérifie la cohérence des dates et effectifs d'une mise bas."""
+    if date_mise_bas < date_saillie:
+        raise ValueError("La date de mise bas ne peut pas précéder la saillie")
+    if nes < 0 or morts < 0 or males < 0 or femelles < 0:
+        raise ValueError("Les effectifs d'une portée ne peuvent pas être négatifs")
+    if morts > nes:
+        raise ValueError("Le nombre de morts ne peut pas dépasser le total de nés")
+    if males + femelles > nes:
+        raise ValueError("La somme mâles + femelles ne peut pas dépasser le total de nés")
+
+
+PALPATION_JOURS = 12
+
+
+def date_palpation_estimee(saillie: date) -> date:
+    """Palpation de contrôle recommandée 12 jours après la saillie."""
+    return saillie + timedelta(days=PALPATION_JOURS)
 
 
 def date_mise_bas_estimee(saillie: date, rules: ElevageRules = DEFAULT_RULES) -> date:

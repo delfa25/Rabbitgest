@@ -18,11 +18,16 @@ class Settings(BaseSettings):
     access_token_minutes: int = 15
     refresh_token_days: int = 7
     registration_open: bool = True  # False = plus de nouvelles inscriptions
+    upload_dir: str = "uploads"
+    max_upload_bytes: int = 5 * 1024 * 1024  # 5 Mio max par photo
 
     @model_validator(mode="after")
     def _refuse_default_secret_outside_dev(self) -> "Settings":
-        if self.env != "dev" and self.secret_key == _DEV_SECRET:
-            raise ValueError("SECRET_KEY doit être défini hors environnement dev")
+        if self.env != "dev":
+            if self.secret_key == _DEV_SECRET:
+                raise ValueError("SECRET_KEY doit être défini hors environnement dev")
+            if len(self.secret_key) < 32:
+                raise ValueError("SECRET_KEY doit contenir au moins 32 caractères hors dev")
         return self
 
 
