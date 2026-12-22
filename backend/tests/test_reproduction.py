@@ -3,6 +3,7 @@ from datetime import date
 
 import pytest
 
+from app.domain.lapin import SexeLapin, StatutLapin
 from app.domain.reproduction import (
     StatutFemelle,
     date_mise_bas_estimee,
@@ -13,6 +14,8 @@ from app.domain.reproduction import (
     ration_journaliere_g,
     taux_fecondite,
     taux_fertilite,
+    valider_mise_bas,
+    valider_saillie,
 )
 
 
@@ -53,3 +56,47 @@ def test_ratio():
     assert ratio_ok(1, 7)
     assert not ratio_ok(1, 8)
     assert ratio_ok(0, 0)
+
+
+def test_validation_saillie_et_mise_bas():
+    valider_saillie(
+        femelle_id="F1",
+        femelle_sexe=SexeLapin.FEMELLE,
+        femelle_statut=StatutLapin.VIDE,
+        femelle_actif=True,
+        male_id="M1",
+        male_sexe=SexeLapin.MALE,
+        male_statut=StatutLapin.REPRODUCTEUR,
+        male_actif=True,
+    )
+
+    with pytest.raises(ValueError, match="déjà gestante"):
+        valider_saillie(
+            femelle_id="F1",
+            femelle_sexe=SexeLapin.FEMELLE,
+            femelle_statut=StatutLapin.GESTANTE,
+            femelle_actif=True,
+            male_id="M1",
+            male_sexe=SexeLapin.MALE,
+            male_statut=StatutLapin.REPRODUCTEUR,
+            male_actif=True,
+        )
+
+    valider_mise_bas(
+        date_saillie=date(2026, 10, 18),
+        date_mise_bas=date(2026, 11, 17),
+        nes=10,
+        morts=1,
+        males=4,
+        femelles=5,
+    )
+
+    with pytest.raises(ValueError, match="morts"):
+        valider_mise_bas(
+            date_saillie=date(2026, 10, 18),
+            date_mise_bas=date(2026, 11, 17),
+            nes=5,
+            morts=6,
+            males=0,
+            femelles=0,
+        )

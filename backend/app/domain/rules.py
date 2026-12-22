@@ -3,7 +3,7 @@
 Valeurs par défaut issues du fichier Suivie_lapin.xlsx. En phase 4 elles seront
 stockées en base (table `parametre`) et modifiables par élevage.
 """
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 
 
 @dataclass(frozen=True)
@@ -30,3 +30,46 @@ class ElevageRules:
 
 
 DEFAULT_RULES = ElevageRules()
+
+_RULE_TYPES: dict[str, type[int] | type[float]] = {
+    f.name: float if f.type in (float, "float") else int for f in fields(ElevageRules)
+}
+_TAUX_KEYS = {
+    "taux_fertilite_cible",
+    "taux_fecondite_cible",
+    "mortalite_maternite_max",
+    "mortalite_engraissement_max",
+}
+
+
+def valid_rule_keys() -> tuple[str, ...]:
+    return tuple(_RULE_TYPES.keys())
+
+
+def build_rules_from_overrides(overrides: dict[str, str | int | float]) -> ElevageRules:
+    """Construit un ElevageRules validé en fusionnant DEFAULT_RULES et les surcharges."""
+    parsed: dict[str, int | float] = {}
+    for key, raw_val in overrides.items():
+        if key not in _RULE_TYPES:
+            raise ValueError(f"Paramètre inconnu : '{key}'")
+        target_type = _RULE_TYPES[key]
+        try:
+            val = target_type(raw_val)
+        except (TypeError, ValueError):
+            raise ValueError(f"Valeur invalide pour '{key}'") from None
+        if val <= 0:
+            raise ValueError(f"Le paramètre '{key}' doit être strictement positif")
+        if key in _TAUX_KEYS and val > 1.0:
+            raise ValueError(f"Le taux '{key}' doit être compris entre 0 et 1")
+        parsed[key] = val
+
+    rules = ElevageRules(**parsed)
+    if not (
+        rules.gestation_min_jours <= rules.gestation_moyenne_jours <= rules.gestation_max_jours
+    ):
+        raise ValueError("La gestation moyenne doit être comprise entre min et max")
+    if rules.ration_engraissement_min_g > rules.ration_engraissement_max_g:
+        raise ValueError("La ration min d'engraissement ne peut pas dépasser le max")
+    if rules.reproduction_min_mois > rules.reproduction_max_mois:
+        raise ValueError("L'âge min de reproduction ne peut pas dépasser le max")
+    return rules

@@ -1,0 +1,91 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scrollbar-gutter: stable;
+  }
+
+  body {
+    @apply bg-fond text-encre antialiased selection:bg-beige-fauve/40;
+    font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="number"],
+  input[type="date"],
+  input[type="search"],
+  select,
+  textarea {
+    @apply w-full rounded-xl border border-beige-soft bg-white px-3 py-2 text-sm text-encre shadow-sm transition focus:border-fauve focus:outline-none focus:ring-2 focus:ring-fauve/20;
+  }
+}
+
+@layer components {
+  .ui-card {
+    @apply rounded-2xl border border-beige-soft bg-white p-5 shadow-card;
+  }
+
+  .ui-toolbar {
+    @apply mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-beige-soft bg-white px-4 py-3 shadow-card;
+  }
+
+  .ui-btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-xl border border-beige-fauve/70 bg-white px-3.5 py-2 text-sm font-semibold text-fauve-dark transition hover:border-fauve hover:bg-beige-cream active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .ui-btn-primary {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-xl border border-fauve bg-gradient-to-r from-fauve to-fauve-light px-4 py-2 text-sm font-semibold text-blanc shadow-sm transition hover:from-fauve-light hover:to-fauve active:translate-y-px disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .ui-btn-danger {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-xl border border-red-600 bg-red-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .ui-table-wrap {
+    @apply overflow-x-auto rounded-2xl border border-beige-soft bg-white shadow-card;
+  }
+
+  .ui-table {
+    @apply w-full border-collapse text-left text-sm;
+  }
+
+  .ui-table thead th {
+    @apply whitespace-nowrap border-b-2 border-beige-fauve/60 bg-beige-cream px-4 py-3 text-xs font-bold uppercase tracking-wider text-fauve-dark;
+  }
+
+  .ui-table tbody td {
+    @apply border-b border-beige-soft/60 px-4 py-3 align-middle;
+  }
+
+  .ui-table tbody tr {
+    @apply transition-colors hover:bg-beige-cream/40;
+  }
+
+  .ui-table tbody tr:last-child td {
+    @apply border-b-0;
+  }
+
+  .ui-field {
+    @apply flex flex-col gap-1.5 text-xs font-semibold uppercase tracking-wide text-encre-soft;
+  }
+
+  .ui-badge {
+    @apply inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold;
+  }
+
+  .ui-detail-box {
+    @apply rounded-xl border border-beige-soft bg-fond px-3.5 py-2.5;
+  }
+
+  .ui-detail-box span {
+    @apply block text-[11px] font-semibold uppercase tracking-wider text-encre-soft;
+  }
+
+  .ui-detail-box strong {
+    @apply text-sm font-bold text-encre;
+  }
+}
